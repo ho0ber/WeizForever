@@ -1,0 +1,19 @@
+##- WeizForever ----------------------------------------------------------
+## Interface: 16001
+## Title: |cffffffffWeiz|cffffa012Forever
+## Author: Weiz & Meso (weizPVP)
+##--------------------------------------------------------------------
+## Version: F7-wf1
+## Notes: A world PvP addon based on weizPVP for WoW: Forever. Detect enemies, target crosshair, KOS lists with reasons.
+##--------------------------------------------------------------------
+## OptionalDeps: Ace3, LibSharedMedia-3.0, LibDDI-1.0, LibDBIcon-1.0, LibDataBroker-1.1, LibRangeCheck-3.0
+## SavedVariables: _WorldPVP_chardb, _WorldPVP_globaldb, WorldPVPRadarDB
+## SavedVariablesPerCharacter: _WorldPVP_chardb_char
+##--------------------------------------------------------------------
+## IconTexture: Interface\AddOns\WeizForever\Media\WorldPVP_minimap.tga
+##--------------------------------------------------------------------
+## DefaultState: enabled
+## LoadOnDemand: 0
+
+
+Load.xml
