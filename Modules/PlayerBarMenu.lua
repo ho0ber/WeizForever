@@ -14,12 +14,45 @@ local wipe = wipe
 local L = LibStub("AceLocale-3.0"):GetLocale("WorldPVP")
 
 local menuPlayerGUID = ""
-local info = {}
 
---> OnLoad <---------------------------------------------------------
-function WorldPVP_PlayerBarMenu_OnLoad()
-    if not NS.PlayerActiveCache[menuPlayerGUID] then
+--> Context menu helper <-------------------------------------------
+-- items: list of { text, isTitle, func, checked }. An empty text is a divider; "checked" is a
+-- function returning the tick state and makes the entry a checkbox.
+function NS.ShowContextMenu(owner, items)
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then
         return
+    end
+    MenuUtil.CreateContextMenu(owner or UIParent, function(_, root)
+        for _, item in ipairs(items) do
+            if not item.text or item.text == "" then
+                root:CreateDivider()
+            elseif item.isTitle then
+                root:CreateTitle(item.text)
+            elseif item.checked then
+                root:CreateCheckbox(item.text, function()
+                    return item.checked()
+                end, function()
+                    if item.func then
+                        item.func()
+                    end
+                end)
+            else
+                root:CreateButton(item.text, function()
+                    if item.func then
+                        item.func()
+                    end
+                end)
+            end
+        end
+    end)
+end
+
+--> Build the player bar menu <---------------------------------------
+local function BuildPlayerBarMenu()
+    local items = {}
+    local info = {}
+    if not NS.PlayerActiveCache[menuPlayerGUID] or not NS.PlayerDB[NS.KOS.menuPlayerName] then
+        return items
     end
     -- NAME
     local printedName =
@@ -30,19 +63,19 @@ function WorldPVP_PlayerBarMenu_OnLoad()
     local printedRealm = gsub(NS.KOS.menuPlayerName, "^(.*-)", "")
     info.text = printedName .. " |cffbbbbbb-|r |cffdddddd" .. printedRealm .. "|r"
     info.notCheckable = 1
-    info.notClickable = 1
+    info.isTitle = true
     info.padding = 0
     info.leftPadding = 0
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
     
     info.text = ""
     info.notCheckable = 1
-    info.notClickable = 1
+    info.isTitle = true
     info.padding = 0
     info.leftPadding = 0
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
     
     -- 通报侦测到该玩家
     info.text = "|TInterface/Addons/WeizForever/Media/Icons/speaker_grey.tga:0|t |cff00ff00" .. L["通报"] .. "|r " .. L["侦测到该玩家"]
@@ -94,20 +127,19 @@ function WorldPVP_PlayerBarMenu_OnLoad()
         end
         sendMessage(msg)
     end
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
     
     -- 空行分隔符
     info.text = ""
     info.notCheckable = 1
-    info.notClickable = 1
+    info.isTitle = true
     info.padding = 0
     info.leftPadding = 0
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
     
     -- KOS TOGGLE
-    wipe(info)
     info.text = NS.KOS.SetMenuText(NS.KOS.menuPlayerName)
     info.notCheckable = 1
     info.padding = 0
@@ -115,8 +147,8 @@ function WorldPVP_PlayerBarMenu_OnLoad()
     info.func = function()
         NS.KOS.ChangeKosStatus(NS.KOS.menuPlayerName)
     end
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
 
     -- KOS player reason (WeizForever)
     info.text = NS.KOS.ReasonMenuText(NS.KOS.menuPlayerName)
@@ -126,8 +158,8 @@ function WorldPVP_PlayerBarMenu_OnLoad()
     info.func = function()
         NS.KOS.AddPlayerWithReason(NS.KOS.menuPlayerName)
     end
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
     
     -- KOS GUILD TOGGLE
     local guildName = NS.PlayerDB[NS.KOS.menuPlayerName].G
@@ -139,8 +171,8 @@ function WorldPVP_PlayerBarMenu_OnLoad()
         info.func = function()
             NS.KOS.Guild.ChangeKosGuildStatus(guildName)
         end
-        UIDropDownMenu_AddButton(info)
-        wipe(info)
+        items[#items + 1] = info
+        info = {}
 
         -- KOS guild reason (WeizForever)
         info.text = NS.KOS.Guild.ReasonMenuText(guildName)
@@ -150,18 +182,18 @@ function WorldPVP_PlayerBarMenu_OnLoad()
         info.func = function()
             NS.KOS.Guild.AddGuildWithReason(guildName)
         end
-        UIDropDownMenu_AddButton(info)
-        wipe(info)
+        items[#items + 1] = info
+        info = {}
     end
     
     -- 空行分隔符
     info.text = ""
     info.notCheckable = 1
-    info.notClickable = 1
+    info.isTitle = true
     info.padding = 0
     info.leftPadding = 0
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
     
     -- KOS列表选项
     info.text = "|TInterface/Addons/WeizForever/Media/Icons/kos.tga:0|t " .. L["查看KOS列表"] .. " |TInterface/Addons/WeizForever/Media/Icons/kosGuild.tga:0|t"
@@ -171,8 +203,9 @@ function WorldPVP_PlayerBarMenu_OnLoad()
     info.func = function()
         NS.KOS.ShowKOSPlayerList()
     end
-    UIDropDownMenu_AddButton(info)
-    wipe(info)
+    items[#items + 1] = info
+    info = {}
+    return items
 end
 
 --> Player Bar Menu: On Click <--------------------------------------
@@ -182,36 +215,8 @@ function NS.PlayerBarMenu_OnClick(bar)
     end
     NS.KOS.menuPlayerName = bar.fullName
     menuPlayerGUID = bar.GUID
-    ToggleDropDownMenu(1, nil, WorldPVP_PlayerBarMenu, "cursor", 0, 0)
-end
-
----------------------------------------------------------------------------------------------------
---|> TAINT PREVENTION AND BCC COMPATABILITY <|-----------------------------------------------------
----------------------------------------------------------------------------------------------------
-
---> WPVP_DropDownMenuButtonMixin <-----------------------------------
-WPVP_DropDownMenuButtonMixin = WPVP_DropDownMenuButtonMixin or {}
-function WPVP_DropDownMenuButtonMixin:OnEnter(...)
-    ExecuteFrameScript(self:GetParent(), "OnEnter", ...)
-end
-
-function WPVP_DropDownMenuButtonMixin:OnLeave(...)
-    ExecuteFrameScript(self:GetParent(), "OnLeave", ...)
-end
-
-function WPVP_DropDownMenuButtonMixin:OnMouseDown()
-    if self:IsEnabled() then
-        ToggleDropDownMenu(nil, nil, self:GetParent())
-        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-    end
-end
-
---> WPVP_LargeDropDownMenuButtonMixin <-----------------------------------
-WPVP_LargeDropDownMenuButtonMixin = WPVP_LargeDropDownMenuButtonMixin or CreateFromMixins(WPVP_DropDownMenuButtonMixin)
-function WPVP_LargeDropDownMenuButtonMixin:OnMouseDown()
-    if self:IsEnabled() then
-        local parent = self:GetParent()
-        ToggleDropDownMenu(nil, nil, parent, parent, -8, 8)
-        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+    local items = BuildPlayerBarMenu()
+    if #items > 0 then
+        NS.ShowContextMenu(bar, items)
     end
 end

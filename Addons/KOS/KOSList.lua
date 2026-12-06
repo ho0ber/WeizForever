@@ -673,28 +673,24 @@ function WorldPVP_KOS:ShowKOSDropDown(frame, button)
     local guildName = unit.guild
     local serverName = unit.server or ""
     
-    -- 确保下拉菜单已创建
-    if not WorldPVP_KOSDropDownMenu then
-        -- 使用自定义的下拉菜单框架，而不是标准的 UIDropDownMenuTemplate
-        WorldPVP_KOSDropDownMenu = CreateFrame("Frame", "WorldPVP_KOSDropDownMenu", UIParent)
-        WorldPVP_KOSDropDownMenu:Hide()
-    end
-    
     -- 初始化下拉菜单
-    local function InitializeDropDown()
-        local info = UIDropDownMenu_CreateInfo()
+    local items = {}
+    do
+        local info = {}
         
         -- 标题行
         info.text = playerName
         info.isTitle = true
         info.notCheckable = true
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
         
         -- 空行
         info.text = ""
         info.isTitle = true
         info.notCheckable = true
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
         
         -- WeizForever: set or edit the KOS reason
         info.text = "|TInterface/Addons/WeizForever/Media/Icons/kos.tga:0|t " .. NS.KOS.ReasonMenuText(playerName)
@@ -704,7 +700,8 @@ function WorldPVP_KOS:ShowKOSDropDown(frame, button)
         info.func = function()
             NS.KOS.PromptReason("player", playerName)
         end
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
 
         -- 从KOS玩家列表移除
         info.text = "|TInterface/Addons/WeizForever/Media/Icons/kos.tga:0|t |cff8fdaff" .. L["移除"] .. "|r |cffff0037" .. L["KOS玩家"] .. "|r"
@@ -727,7 +724,8 @@ function WorldPVP_KOS:ShowKOSDropDown(frame, button)
                     printedName .. " |cffbbbbbb-|r " .. printedRealm
             )
         end
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
         
         -- 添加KOS公会（仅当玩家有公会时）
         if guildName and guildName ~= "" then
@@ -742,15 +740,12 @@ function WorldPVP_KOS:ShowKOSDropDown(frame, button)
                     "|cff00ff00[" .. guildName .. "]|r"
                 )
             end
-            UIDropDownMenu_AddButton(info)
+            items[#items + 1] = info
+            info = {}
         end
     end
     
-    -- 显示菜单
-    UIDropDownMenu_Initialize(WorldPVP_KOSDropDownMenu, InitializeDropDown)
-    
-    -- 在鼠标点击位置显示菜单
-    ToggleDropDownMenu(1, nil, WorldPVP_KOSDropDownMenu, "cursor", 0, 0)
+    NS.ShowContextMenu(frame, items)
 end
 
 function WorldPVP_KOS:Cleanup()
@@ -1338,27 +1333,24 @@ function WorldPVP_KOS:ShowGuildDropDown(frame, button)
     local guildName = unit.displayName or unit.name
     local serverName = unit.server
     
-    if not WorldPVP_KOSGuildDropDownMenu then
-        -- 使用自定义的下拉菜单框架，而不是标准的 UIDropDownMenuTemplate
-        WorldPVP_KOSGuildDropDownMenu = CreateFrame("Frame", "WorldPVP_KOSGuildDropDownMenu", UIParent)
-        WorldPVP_KOSGuildDropDownMenu:Hide()
-    end
-    
     -- 初始化下拉菜单
-    local function InitializeDropDown()
-        local info = UIDropDownMenu_CreateInfo()
+    local items = {}
+    do
+        local info = {}
         
         -- 标题行
         info.text = "|cffffd700[" .. guildName .. "]|r"
         info.isTitle = true
         info.notCheckable = true
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
         
         -- 空行
         info.text = ""
         info.isTitle = true
         info.notCheckable = true
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
         
         -- WeizForever: set or edit the KOS reason
         info.text = "|TInterface/Addons/WeizForever/Media/Icons/kosGuild.tga:0|t " .. NS.KOS.Guild.ReasonMenuText(guildName)
@@ -1368,7 +1360,8 @@ function WorldPVP_KOS:ShowGuildDropDown(frame, button)
         info.func = function()
             NS.KOS.PromptReason("guild", guildName)
         end
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
 
         -- 从KOS公会列表移除
         info.text = "|TInterface/Addons/WeizForever/Media/Icons/kosGuild.tga:0|t |cff8fdaff" .. L["移除"] .. "|r |cff00ff00" .. L["KOS公会"] .. "|r"
@@ -1383,14 +1376,11 @@ function WorldPVP_KOS:ShowGuildDropDown(frame, button)
                 "|cff00ff00[" .. guildName .. "]|r"
             )
         end
-        UIDropDownMenu_AddButton(info)
+        items[#items + 1] = info
+        info = {}
     end
     
-    -- 显示菜单
-    UIDropDownMenu_Initialize(WorldPVP_KOSGuildDropDownMenu, InitializeDropDown)
-    
-    -- 在鼠标点击位置显示菜单
-    ToggleDropDownMenu(1, nil, WorldPVP_KOSGuildDropDownMenu, "cursor", 0, 0)
+    NS.ShowContextMenu(frame, items)
 end
 
 --> ToggleShowCurrentRealmOnly <----------------------------------------

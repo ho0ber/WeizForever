@@ -1065,47 +1065,7 @@ function WorldPVPRadar:ShowContextMenu(parentFrame)
         isTitle = true
     })
 
-    -- 使用WoW原生上下文菜单系统
-    local dropdownFrame = CreateFrame("Frame", "WorldPVPRadarDropdown", parentFrame, "UIDropDownMenuTemplate")
-    
-    -- 导入UIDropDownMenu函数
-    local UIDropDownMenu_Initialize = _G.UIDropDownMenu_Initialize
-    local UIDropDownMenu_AddButton = _G.UIDropDownMenu_AddButton
-    local UIDropDownMenu_CreateInfo = _G.UIDropDownMenu_CreateInfo
-    local ToggleDropDownMenu = _G.ToggleDropDownMenu
-    
-    if not UIDropDownMenu_Initialize then
-        -- 回退：使用简单的print进行调试
-        print("WorldPVP_Radar: Context menu not available")
-        return
-    end
-    
-    -- 简单的菜单构建函数
-    local function BuildMenu(frame, level)
-        if not level then level = 1 end
-        
-        for _, item in ipairs(menu) do
-            local info = UIDropDownMenu_CreateInfo()
-            info.text = item.text
-            info.notCheckable = not item.checked
-            info.isTitle = item.isTitle
-            
-            if item.checked then
-                info.checked = item.checked()
-                info.func = item.func
-            elseif item.func then
-                info.func = item.func
-            end
-            
-            UIDropDownMenu_AddButton(info, level)
-        end
-    end
-    
-    -- 初始化下拉菜单
-    UIDropDownMenu_Initialize(dropdownFrame, BuildMenu)
-    
-    -- 显示菜单
-    ToggleDropDownMenu(1, nil, dropdownFrame, "cursor", 0, 0)
+    addon.ShowContextMenu(parentFrame, menu)
 end
 
 -- 公共API
