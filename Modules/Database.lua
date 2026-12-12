@@ -109,7 +109,7 @@ function NS.LoadDB()
     -- 强制设置排序超时值（基准值统一维护在 Config/Defaults.lua 的 NS.SortingActiveTimeout）
     if NS.Options.Sorting then
         NS.Options.Sorting.NearbyActiveTimeout = NS.SortingActiveTimeout or 25
-        NS.Options.Sorting.NearbyInactiveTimeout = (NS.SortingActiveTimeout or 25) + 5
+        NS.Options.Sorting.NearbyInactiveTimeout = NS.SortingInactiveTimeout or ((NS.SortingActiveTimeout or 25) + 5)
     end
 
   -- LOAD GLOBAL (ACCOUNT-WIDE) DB
@@ -186,7 +186,7 @@ function NS.OnProfileChanged(event, database, newProfileKey)
     -- 强制设置排序超时值（基准值统一维护在 Config/Defaults.lua 的 NS.SortingActiveTimeout）
     if NS.Options.Sorting then
         NS.Options.Sorting.NearbyActiveTimeout = NS.SortingActiveTimeout or 25
-        NS.Options.Sorting.NearbyInactiveTimeout = (NS.SortingActiveTimeout or 25) + 5
+        NS.Options.Sorting.NearbyInactiveTimeout = NS.SortingInactiveTimeout or ((NS.SortingActiveTimeout or 25) + 5)
     end
 
     -- 重新初始化UI

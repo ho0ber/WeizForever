@@ -131,6 +131,20 @@ function NS.ManageListTimeouts()
     local count = 1
     local timestamp = GetTime()
 
+    --: STATUS DOTS: how long ago each listed player was last detected
+    if not NS.StatusExternal then
+        for GUID, entry in pairs(NS.NearbyList) do
+            local age = timestamp - (entry.TimeUpdated or 0)
+            local status = "grey"
+            if NS.CurrentNameplates[GUID] or age <= NS.StatusAmberAfter then
+                status = "green"
+            elseif age <= NS.StatusGreyAfter then
+                status = "amber"
+            end
+            NS.SetPlayerStatus(GUID, status)
+        end
+    end
+
     --: FRIENDLY（友方轻量统计，与敌方同规则：名字板不在场且超时即移除）
     local friendlyRemoved = false
     for GUID, data in pairs(NS.FriendlyNearby) do
@@ -663,8 +677,11 @@ end
 
 -- ⚒️ Set Player Status
 -----------------------------------------------------------
--- Optional status dot shown before a listed player's name.
--- status: "green", "amber", "grey", "red", or nil for no dot. Nothing is shown unless something sets one.
+-- Status dot shown before a listed player's name.
+-- status: "green", "amber", "grey", "red", or nil for no dot.
+-- By default the dot follows the age of the last detection (see ManageListTimeouts). Another
+-- addon with a better idea of who is still around can set NS.StatusExternal = true and call
+-- this itself.
 function NS.SetPlayerStatus(GUID, status)
     local cache = GUID and NS.PlayerActiveCache[GUID]
     if not cache or cache.Status == status then

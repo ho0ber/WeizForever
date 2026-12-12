@@ -1879,7 +1879,7 @@ local labGroup = {
           order = 2,
           width = "full",
           min = 10,
-          max = 60,
+          max = 180,
           step = 1,
           get = function()
               return NS.Options.Sorting.NearbyInactiveTimeout

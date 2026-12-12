@@ -109,9 +109,14 @@ Options.Bars = {
 -- 单一维护点：附近玩家活跃超时（秒）；不活跃超时 = 活跃超时 + 5
 -- Database.lua 的强制设置和 Pulse.lua 的兜底值均引用 NS.SortingActiveTimeout
 NS.SortingActiveTimeout = 55
+-- WeizForever: players stay listed for two minutes after they were last detected. The status
+-- dot before the name shows how fresh that detection is: green, then amber, then grey.
+NS.SortingInactiveTimeout = 120
+NS.StatusAmberAfter = 40
+NS.StatusGreyAfter = 80
 Options.Sorting = {
   NearbyActiveTimeout = NS.SortingActiveTimeout,
-  NearbyInactiveTimeout = NS.SortingActiveTimeout + 5
+  NearbyInactiveTimeout = NS.SortingInactiveTimeout
 }
 
 --: Frames
